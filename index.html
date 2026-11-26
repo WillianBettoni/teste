@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9ee">
+  <title>Quintal do Fofito · Uma carta para Evelin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <img class="wordmark" src="images/fofito/fofito.png" alt="Fofito">
+    <span class="edition"><i class="envelope" aria-hidden="true"></i> Especial para os pilotos</span>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Quintal <em>do Fofito</em></h1>
+      <p>Ajude o Mario a pular cinco troncos. O Fofito está esperando com uma carta para você.</p>
+    </div>
+    <section class="console" aria-label="Jogo do quintal">
+      <div class="scoreboard">
+        <span class="stage-name"><span class="flag" aria-hidden="true">⚑</span> Jardim do Fofito</span>
+        <span class="progress"><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="score" aria-live="polite">0 de 5 saltos</span></span>
+      </div>
+      <div id="board" data-state="ready" role="button" tabindex="0" aria-label="Começar a jogar">
+        <div class="home" aria-hidden="true">
+          <img class="house" src="images/fofito/house-compact.webp" alt="">
+          <img class="pet" src="images/fofito/wag.webp" alt="">
+          <span class="mail"><i class="envelope"></i></span>
+        </div>
+        <img class="runner" src="images/mario.gif" alt="">
+        <img class="log" src="images/fofito/log.webp" alt="">
+      </div>
+      <div class="controls">
+        <div class="controls-copy">
+          <h2 id="status" aria-live="polite">Tudo pronto para pular?</h2>
+          <p id="hint"><span class="keyboard-hint">Aperte <kbd>Espaço</kbd> para pular.</span><span class="touch-hint">Toque no cenário para pular.</span></p>
+        </div>
+        <button id="action" type="button">Começar a jogar <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    <dialog id="letter" aria-label="Carta da Fofito para Evelin">
+      <div class="letter-header"><strong>Uma carta para Evelin</strong><button type="button" id="close-letter" aria-label="Fechar carta" autofocus>×</button></div>
+      <img class="letter-image" src="images/fofito/carta-evelin.png" alt="Carta de agradecimento da Fofito para Evelin. O texto completo está disponível abaixo." width="886" height="1256">
+      <details>
+        <summary>Ler em texto</summary>
+        <p>Olá, Evelin</p>
+        <p>Queremos começar esta carta com um sincero obrigado.</p>
+        <p>Obrigado por acreditar na Fofito, por abrir as portas do seu negócio para a nossa tecnologia e por confiar a nós uma parte tão importante da sua rotina. Sabemos que cada agendamento, cada atendimento e cada cuidado carregam muito do seu esforço e do seu carinho pelos pets. Fazer parte disso é, para nós, um privilégio.</p>
+        <p>Parcerias como a nossa são o que dá sentido ao que construímos todos os dias. Cada conversa, cada sugestão e cada conquista compartilhada nos ajuda a evoluir e a entregar algo cada vez melhor para você e para quem você atende.</p>
+        <p>E temos certeza de que este é só o começo. Ainda há muitos passos pela frente, muitas ideias para tirar do papel e muitas conquistas para celebrarmos juntos.</p>
+        <p>Conte sempre com a gente.<br>Com carinho,<br>Fofito</p>
+      </details>
+      <button class="replay" type="button" id="replay">Jogar de novo</button>
+    </dialog>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
