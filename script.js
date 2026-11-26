@@ -1,125 +1,127 @@
-const mario = document.querySelector(".mario");
-const pipe = document.querySelector(".pipe");
-const mushroom = document.querySelector(".mushroom");
-const counterNumber = document.querySelector(".counter-number");
+"use strict";
 
-const PIPE_LEFT_POSITION = 0;
-const PIPE_COLISION = 120;
-const MARIO_COLISION = 80;
-var pipeAnimationCount = 5;
+const board = document.querySelector("#board");
+const runner = board.querySelector(".runner");
+const log = board.querySelector(".log");
+const action = document.querySelector("#action");
+const statusText = document.querySelector("#status");
+const hint = document.querySelector("#hint");
+const score = document.querySelector("#score");
+const steps = document.querySelectorAll(".steps i");
+const letter = document.querySelector("#letter");
+const goal = steps.length;
+const jumpDuration = 0.86;
 
-const jump = (event) => {
-  if (event.code == "Space") {
-    mario.classList.add("jump");
-    setTimeout(() => {
-      mario.classList.remove("jump");
-    }, 500);
+let cleared = 0;
+let logPosition = 1;
+let jumpTime = jumpDuration;
+let previousTime = null;
+let frame = 0;
+let letterTimer = 0;
+
+function updateScore() {
+  score.textContent = cleared + " de " + goal + " saltos";
+  steps.forEach((step, index) => step.classList.toggle("done", index < cleared));
+}
+
+function setScene(state, title, buttonLabel) {
+  board.dataset.state = state;
+  statusText.textContent = title;
+  action.firstChild.textContent = buttonLabel + " ";
+  board.setAttribute("aria-label", buttonLabel);
+  hint.hidden = state === "won";
+}
+
+function startGame() {
+  clearTimeout(letterTimer);
+  cancelAnimationFrame(frame);
+  cleared = 0;
+  updateScore();
+  jumpTime = jumpDuration;
+  previousTime = null;
+  logPosition = 1;
+  runner.style.transform = "";
+  log.style.left = "100%";
+  log.hidden = false;
+  setScene("playing", "Lá vamos nós!", "Pular");
+  frame = requestAnimationFrame(tick);
+}
+
+function openLetter() {
+  clearTimeout(letterTimer);
+  if (!letter.open) {
+    letter.showModal();
+    letter.scrollTop = 0;
   }
-};
+}
 
-const gameLoop = setInterval(() => {
-  const pipePosition = pipe.offsetLeft;
-  const marioPosition = +window
-    .getComputedStyle(mario)
-    .bottom.replace("px", "");
+function tick(now) {
+  if (previousTime === null) previousTime = now;
+  const delta = Math.min((now - previousTime) / 1000, 0.05);
+  previousTime = now;
 
-  if (
-    pipePosition <= PIPE_COLISION &&
-    pipePosition > PIPE_LEFT_POSITION &&
-    marioPosition < MARIO_COLISION
-  ) {
-    stopAnimationsGame(pipePosition, marioPosition);
+  const width = board.clientWidth;
+  const speed = Math.max(240, width * 0.47);
+  logPosition -= delta * speed / width;
+  jumpTime = Math.min(jumpTime + delta, jumpDuration);
+  const phase = jumpTime / jumpDuration;
+  const height = 4 * phase * (1 - phase) * Math.min(135, board.clientHeight * 0.42);
+  runner.style.transform = "translateY(" + -height + "px)";
+  log.style.left = (logPosition * 100) + "%";
 
-    showMarioGameOver();
-
-    clearInterval(gameLoop);
-
-    setTimeout(() => {
-      Swal.fire({
-        title: "Você perdeu",
-        html: `Pule por <strong>5</strong> obstaculos para explodir o cogumelo alucinógeno `,
-        confirmButtonColor: "#4C956C",
-        confirmButtonText: "Jogar novamente",
-      }).then((result) => {
-        if (result.isConfirmed) {
-          location.reload();
-        }
-      });
-    }, 100);
+  // As margens transparentes do GIF e as flores nas pontas do tronco ficam fora da colisão.
+  const runnerLeft = runner.offsetLeft + runner.clientWidth * 0.27;
+  const runnerRight = runner.offsetLeft + runner.clientWidth * 0.74;
+  const logLeft = logPosition * width + log.clientWidth * 0.09;
+  const logRight = logPosition * width + log.clientWidth * 0.88;
+  if (logLeft < runnerRight && logRight > runnerLeft && height < log.clientWidth * 0.23) {
+    setScene("lost", "Ops, foi por pouco!", "Tentar de novo");
+    return;
   }
 
-  if (pipeAnimationCount <= 0) {
-    stopAnimationsGame(pipePosition, marioPosition);
-    removeMarioImage();
-    animateMushroom();
-    setTimeout(() => {
-      showInvite();
-    }, 5000);
-
-    clearInterval(gameLoop);
+  if (logRight <= runnerLeft) {
+    cleared++;
+    updateScore();
+    if (cleared === goal) {
+      log.hidden = true;
+      runner.style.transform = "";
+      setScene("won", "O Fofito trouxe sua carta!", "Abrir a carta");
+      letterTimer = setTimeout(openLetter, 750);
+      return;
+    }
+    logPosition = 1;
+    log.style.left = "100%";
   }
-}, 10);
+  frame = requestAnimationFrame(tick);
+}
 
-const stopAnimationsGame = (pipePosition, marioPosition) => {
-  pipe.style.animation = "none";
-  pipe.style.left = `${pipePosition}px`;
-
-  mario.style.animation = "none";
-  mario.style.bottom = `${marioPosition}px`;
-};
-
-const showMarioGameOver = () => {
-  mario.src = "./images/game-over.png";
-  mario.style.width = "75px";
-  mario.style.marginLeft = "50px";
-};
-
-const removeMarioImage = () => {
-  mario.style.visibility = "hidden";
-  counterNumber.style.visibility = "hidden";
-};
-
-const animateMushroom = () => {
-  mushroom.classList.add("mushroom-animation");
-  setTimeout(() => {
-    mushroom.src = "./images/explosion.gif";
-  }, 3000);
-};
-
-const showInvite = () => {
-  Swal.fire({
-    allowOutsideClick: false,
-    showCancelButton: false,
-    showConfirmButton: false,
-    width: 700,
-    html: `<div style="height: 655px"></div>`,
-    color: "#95D5B1",
-    background: "#fff url(images/gif.gif) center/contain no-repeat",
-    showClass: {
-      popup: `
-        animate__animated
-        animate__bounceInUp
-        animate__faster
-      `,
-    },
-    hideClass: {
-      popup: `
-        animate__animated
-        animate__backOutUp
-        animate__faster
-      `,
-    },
-  });
-};
-
-document.addEventListener("keydown", jump);
-
-pipe.addEventListener("animationiteration", function (event) {
-  pipeAnimationCount--;
-
-  if ("textContent" in counterNumber) {
-    counterNumber.textContent = pipeAnimationCount;
-  } else {
-    counterNumber.innerText = pipeAnimationCount;
+function activate() {
+  switch (board.dataset.state) {
+    case "playing":
+      if (jumpTime === jumpDuration) jumpTime = 0;
+      break;
+    case "won":
+      openLetter();
+      break;
+    default:
+      startGame();
   }
+}
+
+board.addEventListener("click", activate);
+action.addEventListener("click", activate);
+document.addEventListener("keydown", (event) => {
+  if (letter.open || event.altKey || event.ctrlKey || event.metaKey) return;
+  const jumpKey = event.code === "Space" || event.key === "ArrowUp";
+  if (jumpKey || (event.key === "Enter" && event.target === board)) {
+    event.preventDefault();
+    if (!event.repeat) activate();
+  }
+});
+document.addEventListener("visibilitychange", () => { previousTime = null; });
+document.querySelector("#close-letter").addEventListener("click", () => letter.close());
+document.querySelector("#replay").addEventListener("click", () => {
+  letter.close();
+  action.focus();
+  startGame();
 });
